@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeyGoo API - Consultor LeaX External Credentials</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            color: var(--accent);
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 900px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .row-flex {
+            display: flex;
+            gap: 10px;
+        }
+
+        .row-flex .form-group {
+            flex: 1;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--accent);
+            color: var(--bg-dark);
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(56, 189, 248, 0.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Results Panel Styling */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .status-idle { background-color: var(--border); color: var(--text-muted); }
+        .status-loading { background-color: rgba(56, 189, 248, 0.2); color: var(--accent); }
+        .status-success { background-color: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .status-error { background-color: rgba(239, 68, 68, 0.2); color: var(--error); }
+
+        .scrollable-table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        th {
+            background-color: #111827;
+            color: var(--accent);
+            padding: 12px;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .badge-true { background-color: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .badge-false { background-color: rgba(148, 163, 184, 0.2); color: var(--text-muted); }
+
+        .badge-high { background-color: rgba(239, 68, 68, 0.2); color: var(--error); }
+        .badge-med { background-color: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .badge-low { background-color: rgba(16, 185, 129, 0.2); color: var(--success); }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .json-preview {
+            background-color: #090d16;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #34d399;
+            overflow-y: auto;
+            max-height: 300px;
+            white-space: pre-wrap;
+            margin-top: 15px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 6px 6px 0 0;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .tab.active {
+            background-color: var(--border);
+            color: var(--accent);
+            border: 1px solid var(--border);
+            border-bottom: none;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>BeyGoo Portal - LeaX External Credentials</h1>
+        <p>Consulte de forma interactiva las credenciales externas expuestas y exporte los reportes de auditoría en texto plano.</p>
+    </header>
+
+    <div class="grid-layout">
+        <!-- LEFT COLUMN: AUTHENTICATION AND FILTERS -->
+        <div class="card">
+            <h2>🔐 Autenticación API</h2>
+            <div class="form-group">
+                <label for="bgId">BG-ID (Application ID)</label>
+                <input type="password" id="bgId" class="form-control" placeholder="Ingrese su BG-ID de cabecera">
+            </div>
+            <div class="form-group">
+                <label for="bgKey">BG-KEY (API Key)</label>
+                <input type="password" id="bgKey" class="form-control" placeholder="Ingrese su BG-KEY de cabecera">
+            </div>
+
+            <h2>🎛️ Filtros de Búsqueda</h2>
+            <form id="filterForm">
+                <div class="form-group">
+                    <label for="term">Término de búsqueda (Email / URL / User)</label>
+                    <input type="text" id="term" class="form-control" placeholder="Ej. admin o domain.com">
+                </div>
+
+                <div class="row-flex">
+                    <div class="form-group">
+                        <label for="email">Filtrar por Email</label>
+                        <input type="text" id="email" class="form-control" placeholder="usuario@empresa.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="username">Usuario</label>
+                        <input type="text" id="username" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="url">URL Específica (Contiene)</label>
+                    <input type="text" id="url" class="form-control" placeholder="https://example.com/login">
+                </div>
+
+                <div class="row-flex">
+                    <div class="form-group">
+                        <label for="date_from">Creado Desde</label>
+                        <input type="date" id="date_from" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="date_to">Creado Hasta</label>
+                        <input type="date" id="date_to" class="form-control">
+                    </div>
+                </div>
+
+                <div class="row-flex">
+                    <div class="form-group">
+                        <label for="breach_date_from">Brecha Desde</label>
+                        <input type="date" id="breach_date_from" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="breach_date_to">Brecha Hasta</label>
+                        <input type="date" id="breach_date_to" class="form-control">
+                    </div>
+                </div>
+
+                <div class="row-flex">
+                    <div class="form-group">
+                        <label for="credential_origin">Origen</label>
+                        <select id="credential_origin" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="application">Application</option>
+                            <option value="domain">Domain</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="managed">Categorización</label>
+                        <select id="managed" class="form-control">
+                            <option value="all">Ambos (All)</option>
+                            <option value="true">Gestionados</option>
+                            <option value="false" selected>No gestionados (Default)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row-flex">
+                    <div class="form-group">
+                        <label for="seen">Visto (Seen)</label>
+                        <select id="seen" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="true">Sí</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="is_employee">Es Empleado</label>
+                        <select id="is_employee" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="true">Sí</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row-flex">
+                    <div class="form-group">
+                        <label for="is_stealer_logs">Stealer Logs</label>
+                        <select id="is_stealer_logs" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="true">Sí</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="show_password">Ver Contraseñas</label>
+                        <select id="show_password" class="form-control">
+                            <option value="true" selected>Sí (Plain Text)</option>
+                            <option value="false">Ocultar</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row-flex">
+                    <div class="form-group">
+                        <label for="page">Página</label>
+                        <input type="number" id="page" class="form-control" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="page_size">Tamaño Pág.</label>
+                        <input type="number" id="page_size" class="form-control" value="20" max="100" min="1">
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="button" id="btnConsultar">Consultar API</button>
+                    <button type="button" id="btnExportar" class="btn-secondary">Generar TXT</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- RIGHT COLUMN: DYNAMIC CONTENT AND DATA VIEWERS -->
+        <div class="card">
+            <div class="results-header">
+                <h2>📊 Consola de Resultados</h2>
+                <div id="statusIndicator" class="status-badge status-idle">Listo</div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('tabla-tab')">Vista de Tabla</div>
+                <div class="tab" onclick="switchTab('json-tab')">Respuesta JSON Cruda</div>
+            </div>
+
+            <!-- Tab 1: Table -->
+            <div id="tabla-tab" class="tab-content active">
+                <div id="tableContainer" class="scrollable-table-container">
+                    <div class="no-data">Haga clic en "Consultar API" para cargar los registros.</div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Code JSON -->
+            <div id="json-tab" class="tab-content">
+                <pre id="jsonPreview" class="json-preview">{ "info": "Esperando consulta..." }</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Variables globales para almacenar resultados intermedios de las búsquedas
+    let lastFetchedData = null;
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        event.currentTarget.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    document.getElementById('btnConsultar').addEventListener('click', async () => {
+        const bgId = document.getElementById('bgId').value.trim();
+        const bgKey = document.getElementById('bgKey').value.trim();
+        const status = document.getElementById('statusIndicator');
+
+        if (!bgId || !bgKey) {
+            alert('Por favor, introduzca las llaves de autenticación BG-ID y BG-KEY.');
+            return;
+        }
+
+        status.textContent = 'Consultando...';
+        status.className = 'status-badge status-loading';
+
+        // Construcción dinámica de Query Parameters basados en el formulario oficial
+        const queryParams = new URLSearchParams();
+        const fieldIds = [
+            'term', 'email', 'username', 'url', 'date_from', 'date_to', 
+            'breach_date_from', 'breach_date_to', 'credential_origin', 
+            'managed', 'seen', 'is_employee', 'is_stealer_logs', 
+            'show_password', 'page', 'page_size'
+        ];
+
+        fieldIds.forEach(id => {
+            const val = document.getElementById(id).value;
+            if (val) queryParams.append(id, val);
+        });
+
+        const targetUrl = `https://stlm.beygoo.me/v2/leax/external-credentials/?${queryParams.toString()}`;
+
+        try {
+            const response = await fetch(targetUrl, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'BG-ID': bgId,
+                    'BG-KEY': bgKey
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`Código de Error: ${response.status} - ${response.statusText}`);
+            }
+
+            const data = await response.json();
+            lastFetchedData = data;
+            
+            status.textContent = 'Éxito';
+            status.className = 'status-badge status-success';
+            
+            renderTable(data);
+            document.getElementById('jsonPreview').textContent = JSON.stringify(data, null, 2);
+
+        } catch (error) {
+            status.textContent = 'Error';
+            status.className = 'status-badge status-error';
+            document.getElementById('tableContainer').innerHTML = `<div class="no-data" style="color:var(--error)">Error al conectar con la API: ${error.message}</div>`;
+            document.getElementById('jsonPreview').textContent = JSON.stringify({ error: error.message }, null, 2);
+        }
+    });
+
+    function renderTable(data) {
+        const container = document.getElementById('tableContainer');
+        if (!data.results || data.results.length === 0) {
+            container.innerHTML = '<div class="no-data">No se encontraron credenciales externas expuestas con los filtros actuales.</div>';
+            return;
+        }
+
+        let html = `<table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Email / Usuario</th>
+                    <th>Contraseña</th>
+                    <th>Dominio / App</th>
+                    <th>Origen URL</th>
+                    <th>Fuerza</th>
+                    <th>Stealer Log</th>
+                    <th>Visto</th>
+                    <th>Fecha Brecha</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+        data.results.forEach(item => {
+            const userDisplay = item.email || item.username || 'N/A';
+            const passDisplay = item.password || '*****';
+            const strengthClass = item.password_strength === 'strong' ? 'badge-low' : (item.password_strength === 'medium' ? 'badge-med' : 'badge-high');
+            
+            html += `<tr>
+                <td><b>${item.id}</b></td>
+                <td title="${userDisplay}">${userDisplay}</td>
+                <td style="font-family:monospace; color: #f43f5e;">${passDisplay}</td>
+                <td title="${item.domain || item.application}">${item.domain || item.application || 'N/A'}</td>
+                <td title="${item.url}">${item.url || 'N/A'}</td>
+                <td><span class="badge ${strengthClass}">${item.password_strength || 'unknown'}</span></td>
+                <td><span class="badge badge-${item.is_stealer_logs}">${item.is_stealer_logs ? 'Sí' : 'No'}</span></td>
+                <td><span class="badge badge-${item.seen}">${item.seen ? 'Visto' : 'Nuevo'}</span></td>
+                <td>${item.last_breach_date || 'N/A'}</td>
+            </tr>`;
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+    }
+
+    document.getElementById('btnExportar').addEventListener('click', () => {
+        if (!lastFetchedData || !lastFetchedData.results || lastFetchedData.results.length === 0) {
+            alert('Primero debe realizar una consulta exitosa que devuelva registros para poder generar el archivo TXT.');
+            return;
+        }
+
+        let txtContent = `=====================================================================\n`;
+        txtContent += `      REPORTE DE CREDENCIALES EXTERNAS FILTRADAS - BEYGOO LEAX       \n`;
+        txtContent += `=====================================================================\n`;
+        txtContent += `Fecha del reporte: ${new Date().toLocaleString()}\n`;
+        txtContent += `Total de registros encontrados en esta página: ${lastFetchedData.results.length}\n\n`;
+
+        lastFetchedData.results.forEach((item, index) => {
+            txtContent += `---------------------------------------------------------------------\n`;
+            txtContent += `REGISTRO #${index + 1} (ID: ${item.id})\n`;
+            txtContent += `---------------------------------------------------------------------\n`;
+            txtContent += `  Email:            ${item.email || 'N/A'}\n`;
+            txtContent += `  Usuario:          ${item.username || 'N/A'}\n`;
+            txtContent += `  Contraseña:       ${item.password || 'Oculta / No provista'}\n`;
+            txtContent += `  Tipo Password:    ${item.password_type || 'N/A'}\n`;
+            txtContent += `  Fortaleza Pass:   ${item.password_strength || 'N/A'}\n`;
+            txtContent += `  Dominio Base:     ${item.domain || 'N/A'}\n`;
+            txtContent += `  Dominio Original: ${item.original_domain || 'N/A'}\n`;
+            txtContent += `  Aplicación ID:    ${item.application || 'N/A'}\n`;
+            txtContent += `  URL de Origen:    ${item.url || 'N/A'}\n`;
+            txtContent += `  Fecha Brecha:     ${item.last_breach_date || 'N/A'}\n`;
+            txtContent += `  Stealer Log:      ${item.is_stealer_logs ? 'SÍ' : 'NO'}\n`;
+            txtContent += `  Estado Visto:     ${item.seen ? 'VISTO' : 'NO VISTO'}\n`;
+            txtContent += `  Gestionado:       ${item.managed ? 'SÍ' : 'NO'}\n`;
+            if (item.case_id) txtContent += `  Caso ID Asociado: ${item.case_id}\n`;
+            txtContent += `  Creado en Plataforma: ${item.created_at || 'N/A'}\n\n`;
+        });
+
+        txtContent += `=====================================================================\n`;
+        txtContent += `FIN DEL REPORTE\n`;
+        txtContent += `=====================================================================\n`;
+
+        // Descarga nativa en navegador del archivo plano .txt
+        const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `reporte_leax_credenciales_${new Date().toISOString().slice(0,10)}.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    });
+</script>
+
+</body>
+</html>
